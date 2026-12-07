@@ -343,16 +343,16 @@ ul {
     padding-bottom: 0;
   }
   .wrap {
-    padding: 0 96px;
-    max-width: 1344px;
+    padding: 0 48px; /* margem pequena e sempre igual -> num monitor grande o site estica em vez de ficar com bordas enormes; */
+    max-width: 1920px; /* só para ecrãs maiores que 1920 -> aí as linhas do menu ficavam compridas demais; */
   }
   .barra {
     height: 84px;
-    padding: 0 40px; /* a barra vai de ponta a ponta -> nao segue a margem do texto da pagina; */
+    padding: 0 48px; /* os mesmos 48px da página -> o MAMMA MIA fica alinhado com os títulos; */
   }
   .rodape .wrap {
     max-width: none;
-    padding: 0 40px; /* o rodape tambem vai de ponta a ponta, igual a barra de cima; */
+    padding: 0 48px; /* o rodapé vai de ponta a ponta, igual à barra de cima; */
   }
   .so-pc {
     display: inline-flex !important;
