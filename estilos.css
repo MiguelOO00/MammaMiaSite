@@ -235,22 +235,77 @@ ul {
 .logo:hover {
   opacity: .55; /* a cor fica igual, só escurece um pouco; */
 }
+/* telemóvel e tablet -> os links ficam numa caixa que desce por baixo da barra; */
 .links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
   display: flex;
-  align-items: center;
-  gap: 2rem;
+  flex-direction: column;
+  padding: .4rem 16px 1rem;
+  background: var(--farinha);
+  border-bottom: 1px solid var(--linha);
+  opacity: 0;
+  visibility: hidden; /* escondida também para o teclado e para os leitores de ecrã; */
+  transform: translateY(-10px);
+  transition: opacity .3s ease, transform .3s ease, visibility .3s;
+}
+.barra.aberta .links {
+  opacity: 1;
+  visibility: visible;
+  transform: none; /* desce 10px enquanto aparece -> fica suave; */
 }
 .links a {
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--linha);
   color: var(--tinta);
-  font-size: .95rem;
+  font-size: 1.05rem;
   transition: color .3s ease; /* antes mudava de repente -> assim passa para o vermelho devagar; */
+}
+.links a:last-child {
+  border-bottom: 0;
 }
 .links a:hover {
   color: var(--tomate);
 }
-.links .botao {
+.barra-acoes {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+}
+.barra-acoes .botao {
   color: var(--claro);
-  padding: .6rem 1.4rem;
+  padding: .5rem 1.15rem;
+  font-size: .9rem; /* mais pequeno -> com o tamanho dos outros botões ficava grande demais na barra; */
+}
+
+/* hambúrguer -> três riscos que viram um X quando o menu abre; */
+.hamburguer {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.hamburguer span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--tinta);
+  transition: transform .3s ease, opacity .3s ease;
+}
+.barra.aberta .hamburguer span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+.barra.aberta .hamburguer span:nth-child(2) {
+  opacity: 0; /* o do meio desaparece -> ficam só os dois do X; */
+}
+.barra.aberta .hamburguer span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
 }
 .so-pc {
   display: none !important; /* no telemovel estes links nao cabem; */
@@ -295,28 +350,189 @@ ul {
   position: relative;
   overflow: hidden; /* a neve do rodapé não sai para fora dele; */
   border-top: 1px solid var(--linha);
-  padding: 2rem 0;
+  padding: 3rem 0 1.5rem;
   color: var(--cinza);
-  font-size: .85rem;
+  font-size: .9rem;
+  line-height: 1.7;
 }
-.rodape-linha {
+.rodape-topo {
   position: relative; /* o texto fica por cima da neve; */
-  display: flex;
-  flex-wrap: wrap; /* no telemóvel fica tudo seguido e só passa para baixo o que não cabe; */
-  align-items: center;
-  gap: .6rem 1.4rem;
+  display: grid;
+  gap: 1.8rem; /* no telemóvel as colunas ficam umas por baixo das outras; */
 }
-.rodape-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem 1.4rem;
+.rodape h3 {
+  margin: 0 0 .9rem;
+  color: var(--massa); /* títulos dourados -> destacam-se do texto cinzento; */
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
-.rodape-links a {
+.rodape p {
+  margin: 0 0 .3rem;
+}
+.rodape .logo {
+  display: inline-block;
+  margin-bottom: 1.2rem;
+}
+.rodape-frase {
+  border-left: 3px solid var(--tomate); /* o risco vermelho ao lado da frase; */
+  padding-left: .9rem;
+  margin-bottom: 1rem !important;
+  color: var(--tinta);
+  font-family: var(--mao); /* a mesma letra à mão das notas do site; */
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+/* contactos; */
+.rodape-link {
   color: var(--cinza);
   transition: color .3s ease;
 }
-.rodape-links a:hover {
-  color: var(--tinta); /* o cinzento passa a claro, como os links da barra de cima; */
+.rodape-link:hover {
+  color: var(--tinta);
+}
+
+/* morada e telefone com o ícone numa bola vermelha, como no bild.pt; */
+.contacto {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .7rem;
+  color: var(--cinza);
+  line-height: 1.4;
+  transition: color .3s ease;
+}
+.bola {
+  flex: 0 0 32px; /* tamanho fixo -> a morada de duas linhas não esmaga a bola; */
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tomate);
+  color: var(--tinta);
+  transition: transform .3s ease;
+}
+.bola svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contacto:hover {
+  color: var(--tinta);
+}
+.contacto:hover .bola {
+  transform: scale(1.08); /* a bola cresce um pouco -> mostra que dá para carregar; */
+}
+
+/* botão do livro de reclamações; */
+.reclamacoes {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: 1rem;
+  padding: .45rem .9rem;
+  border: 1px solid var(--tomate);
+  border-radius: 999px;
+  color: var(--tinta);
+  font-size: .85rem;
+  transition: background .3s ease;
+}
+.reclamacoes:hover {
+  background: var(--tomate);
+}
+.reclamacoes svg,
+.rede svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor; /* o ícone fica sempre da cor do texto -> muda junto no hover; */
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* links do restaurante -> no telemóvel não aparecem, já estão no menu hambúrguer e o rodapé ficava comprido demais; */
+.rodape-nav {
+  display: none;
+}
+.rodape-nav a {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--cinza);
+  transition: color .3s ease;
+}
+.rodape-nav a:hover {
+  color: var(--tinta);
+}
+
+/* linha final; */
+.rodape-fim {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid color-mix(in srgb, var(--linha) 40%, transparent); /* linha quase invisível -> separa sem cortar o rodapé; */
+  color: #6E655B; /* mais escuro que o resto -> lê-se, mas não chama a atenção; */
+  font-size: .8rem;
+}
+/* o ©, os termos e a privacidade na mesma linha -> no telemóvel passam para baixo só se não couberem; */
+.rodape-fim > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.6rem;
+}
+.rodape-fim p {
+  margin: 0;
+}
+.rodape-legais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.4rem;
+}
+.autor,
+.rodape-legal {
+  color: inherit; /* os links ficam escuros como o resto da linha; */
+  text-decoration: underline;
+  text-decoration-color: transparent; /* o sublinhado aparece devagar no hover, como nos contactos; */
+  text-underline-offset: 3px;
+  transition: text-decoration-color .3s ease;
+}
+.autor:hover,
+.rodape-legal:hover {
+  color: var(--cinza);
+  text-decoration-color: currentColor;
+}
+
+/* redes -> só o ícone, dentro de uma bola; */
+.redes {
+  display: flex;
+  gap: .6rem;
+}
+.rede {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  color: var(--tinta);
+  transition: background .3s ease, border-color .3s ease, color .3s ease;
+}
+.rede:hover {
+  border-color: var(--tomate);
+  background: var(--tomate);
 }
 
 /* tablet; */
@@ -327,13 +543,11 @@ ul {
   .barra {
     padding: 0 32px;
   }
-  .rodape-linha {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
+  .rodape-topo {
+    grid-template-columns: 1fr 1fr; /* tablet -> duas colunas; */
   }
-  .rodape-links {
-    justify-content: center;
+  .rodape-nav {
+    display: block;
   }
 }
 
@@ -354,8 +568,35 @@ ul {
     max-width: none;
     padding: 0 48px; /* o rodapé vai de ponta a ponta, igual à barra de cima; */
   }
+  .rodape-topo {
+    grid-template-columns: 1.5fr 1.1fr .8fr 1fr; /* computador -> as quatro colunas lado a lado; */
+  }
   .so-pc {
     display: inline-flex !important;
+  }
+  .links {
+    position: static; /* no computador os links voltam a ficar na barra, em linha; */
+    flex-direction: row;
+    align-items: center;
+    gap: 1.6rem; /* mais juntos -> com 2rem a barra parecia espalhada; */
+    margin: 0 1.6rem 0 auto; /* o auto empurra os links para a direita, ao lado do EN; */
+    padding: 0;
+    background: none;
+    border: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .links a {
+    padding: 0;
+    border: 0;
+    font-size: .95rem;
+  }
+  .barra-acoes {
+    gap: 1rem; /* o EN fica perto do Ligar; */
+  }
+  .hamburguer {
+    display: none;
   }
   .barra-baixo {
     display: none;
@@ -1567,4 +1808,25 @@ ul {
   .avaliacao {
     flex-basis: 360px;
   }
+}
+
+/* página dos termos e condições; */
+.termos {
+  max-width: 760px;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+  line-height: 1.7;
+}
+.termos h1 {
+  font-weight: 300;
+  font-size: 2.4rem;
+  margin: 0 0 .4rem;
+}
+.termos h2 {
+  margin: 2.2rem 0 .5rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.termos p {
+  margin: 0 0 .7rem;
 }

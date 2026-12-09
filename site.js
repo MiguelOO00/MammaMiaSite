@@ -119,6 +119,8 @@ function escreverTextos() {
 
   const morada = `${limpo(c.morada)}<br>${limpo(c.cidade)}`;
   $("morada").innerHTML = morada;
+  $("rodapeMorada").innerHTML = morada;
+  $("ano").textContent = new Date().getFullYear(); //o ano do © muda sozinho -> não é preciso mexer todos os janeiros;
   $("mapaMorada").innerHTML = morada;
   $("mapa").dataset.endereco = `https://maps.google.com/maps?q=${ponto}&z=17&hl=pt-PT&output=embed`;
 }
@@ -212,6 +214,12 @@ function desenharHorario() {
     `Estamos fechados ${juntar(fechados.map((d) => DIAS.ao.pt[d]), "e")}.`,
     `We are closed on ${juntar(fechados.map((d) => DIAS.ao.en[d]), "and")}.`
   );
+
+  //no rodapé vai o mesmo horário, mais curto;
+  $("rodapeHorario").innerHTML = `
+    ${duas("Almoço", "Lunch")} ${limpo(h.almocoAbre)} – ${limpo(h.almocoFecha)}<br>
+    ${duas("Jantar", "Dinner")} ${limpo(h.jantarAbre)} – ${limpo(h.jantarFecha)}<br>
+    ${$("fechadoTexto").innerHTML}`;
 }
 
 
@@ -458,6 +466,14 @@ function desenharFotos() { //a galeria só aparece se houver fotos no site.json;
 
 // ---------- 11. Cliques e teclas ----------
 
+function abrirMenu(aberto) {
+  $("barra").classList.toggle("aberta", aberto);
+  $("hamburguer").setAttribute("aria-expanded", aberto); //os leitores de ecrã ficam a saber se está aberto;
+  $("hamburguer").dataset.pt = aberto ? "Fechar o menu" : "Abrir o menu";
+  $("hamburguer").dataset.en = aberto ? "Close the menu" : "Open the menu";
+  $("hamburguer").setAttribute("aria-label", $("hamburguer").dataset[lingua]);
+}
+
 document.addEventListener("click", (e) => {
   const botaoLingua = e.target.closest("#lingua");
   const separador = e.target.closest("#separadores button");
@@ -468,6 +484,10 @@ document.addEventListener("click", (e) => {
   const foto = e.target.closest(".foto");
 
   if (botaoLingua) mudarLingua(lingua === "pt" ? "en" : "pt");
+
+  //menu hambúrguer -> abre e fecha; ao escolher um link fecha sozinho;
+  if (e.target.closest("#hamburguer")) abrirMenu(!$("barra").classList.contains("aberta"));
+  else if (e.target.closest("#links a") || !e.target.closest("#barra")) abrirMenu(false); //tocar fora do menu também o fecha;
 
   if (separador) { //mudar de separador limpa a pesquisa;
     categoria = separador.dataset.categoria;
@@ -517,6 +537,11 @@ $("pesquisa").addEventListener("input", () => {
 $("lista").addEventListener("mouseover", (e) => {
   const linha = e.target.closest(".prato");
   if (linha && matchMedia("(hover: hover)").matches && Date.now() > pausaRato) escolherPrato(linha);
+});
+
+//o Esc fecha o menu hambúrguer;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") abrirMenu(false);
 });
 
 //Enter ou espaço num prato também o escolhe;
