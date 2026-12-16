@@ -212,6 +212,8 @@ function PizzaSVG(nome, texto, cx, cy, foto) {
   if (/^burrata \(/i.test(nome)) return DesenharPratoBurrata(cx, cy, nome); //"Burrata (unidade)" dos extras vem sozinha -> a pizza Burrata não tem o parêntese, por isso continua pizza;
   if (/^ovo cozido/i.test(nome)) return DesenharPratoOvos(cx, cy, nome); //o ovo dos extras também vem sozinho;
   if (/calzone fechada/i.test(nome)) return { base: DesenharCalzone(cx, cy, nome), ingredientes: "" };
+  const outro = OutroPrato(nome, cx, cy); //massas, entradas, pratos e saladas -> cada um tem o seu desenho (parte 2c);
+  if (outro) return outro;
   return {
     base: DesenharBase(cx, cy, MolhoDe(texto), nome),
     ingredientes: DesenharIngredientes(nome, texto, cx, cy)
@@ -361,6 +363,415 @@ function DesenharPratoOvos(cx, cy, nome) {
     ingredientes.push(Peca(cx + Entre(r, -10, 170), cy + Entre(r, -160, 160), Entre(r, 0, 180).toFixed(0), 3 + i % 4, DesenharCebolinho(r)));
   }
   return { base: Tabua(cx, cy), ingredientes: ingredientes.join("") };
+}
+
+//======================================================================;
+//2c. MASSAS, ENTRADAS, PRATOS E SALADAS -> cada um no seu prato, com a comida grande para se perceber logo o que é;
+//======================================================================;
+
+//prato branco visto de cima -> sem tábua por baixo, assim o prato pode ser maior e a comida também;
+function Prato(cx, cy) {
+  const R = 250;
+  return `
+    <ellipse cx="${cx + 8}" cy="${cy + 16}" rx="${R}" ry="${R - 4}" fill="#000" opacity=".45" filter="url(#pSombraChao)"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#pPrato)"/>
+    <circle cx="${cx}" cy="${cy}" r="${R * .72}" fill="url(#pPratoFundo)"/>
+    <circle cx="${cx}" cy="${cy}" r="${R * .72}" fill="none" stroke="#BFB4A2" stroke-width="3" opacity=".55"/>
+    <circle cx="${cx}" cy="${cy}" r="${R * .72 + 4}" fill="none" stroke="#FFF" stroke-width="3" opacity=".8"/>
+    <path d="M${cx - R * .86} ${cy - R * .3} A ${R * .91} ${R * .91} 0 0 1 ${cx - R * .3} ${cy - R * .86}" stroke="#FFF" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>`;
+}
+
+//mistura duas cores -> t=0 dá a primeira, t=1 dá a segunda; serve para a massa ficar mais clara no topo do monte;
+function Misturar(a, b, t) {
+  const c = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(c(a, i) + (c(b, i) - c(a, i)) * t).toString(16).padStart(2, "0")).join("");
+}
+
+//ninho de massa enrolada -> poucos fios, grossos e lisos, cada um com contorno, como numa ilustração;
+//cada fio é um bocado de espiral que vai fechando para o meio -> parece a massa enrolada com o garfo;
+function Fios(r, raio, quantos, largura, cores) {
+  const [escura, clara, contorno, brilho] = cores;
+  const fios = [];
+  for (let i = 0; i < quantos; i++) {
+    const rr = raio * Math.sqrt(Entre(r, .04, 1)); //com a raiz há mais fios por fora, onde o círculo é maior;
+    fios.push({ rr, ox: Entre(r, -8, 8), oy: Entre(r, -8, 8), inicio: Entre(r, 0, Math.PI * 2), volta: Entre(r, 2.4, 4.6) });
+  }
+  fios.sort((a, b) => b.rr - a.rr); //de fora para dentro -> os do meio ficam por cima, é o topo do monte;
+
+  let s = `<circle r="${raio + 4}" fill="${contorno}" opacity=".3" filter="url(#pDesfoque)"/>`;
+  for (const f of fios) {
+    let d = "";
+    for (let k = 0; k <= 40; k++) {
+      const t = k / 40, a = f.inicio + f.volta * t;
+      const rAqui = Math.max(6, f.rr - 26 * t); //vai fechando para o meio;
+      d += (k ? " L" : "M") + (f.ox + Math.cos(a) * rAqui).toFixed(1) + " " + (f.oy + Math.sin(a) * rAqui).toFixed(1);
+    }
+    const cor = Misturar(escura, clara, 1 - f.rr / raio);
+    s += `<path d="${d}" stroke="${contorno}" stroke-width="${largura + 2.5}"/>`;
+    s += `<path d="${d}" stroke="${cor}" stroke-width="${largura}"/>`;
+    s += `<path d="${d}" stroke="${brilho}" stroke-width="${(largura * .28).toFixed(1)}" opacity=".75" transform="translate(-1 -1.2)"/>`;
+  }
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+}
+
+//espalha peças à volta do centro do prato -> cada peça cai na animação e pode ser maior (escala);
+function Espalhar(r, cx, cy, quantos, raio, ordem, desenho, escala = 1) {
+  let s = "";
+  for (let i = 0; i < quantos; i++) {
+    const a = Entre(r, 0, Math.PI * 2), d = Math.sqrt(r()) * raio;
+    s += Peca(cx + Math.cos(a) * d, cy + Math.sin(a) * d, Entre(r, -60, 60).toFixed(0), ordem + i % 6, `<g transform="scale(${escala})">${desenho(r)}</g>`);
+  }
+  return s;
+}
+
+//molho por cima -> mancha torta com dois brilhos, para parecer molhado;
+function Molho(r, raio, cor, opacidade) {
+  return `<path d="${Bolha(0, 0, raio, .16, r)}" fill="${cor}" opacity="${opacidade}" filter="url(#pOrganico)"/>
+    <ellipse cx="${-raio * .32}" cy="${-raio * .38}" rx="${raio * .26}" ry="${raio * .08}" fill="#FFF" opacity=".35" transform="rotate(-25 ${-raio * .32} ${-raio * .38})"/>
+    <ellipse cx="${raio * .3}" cy="${raio * .2}" rx="${raio * .12}" ry="${raio * .05}" fill="#FFF" opacity=".25"/>`;
+}
+
+//pimenta preta moída -> só pontinhos escuros (o MammaMia leva pimenta preta no menu);
+function Pimenta(r, quantos, raio) {
+  let s = "";
+  for (let i = 0; i < quantos; i++) {
+    const a = Entre(r, 0, Math.PI * 2), d = Math.sqrt(r()) * raio;
+    s += `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${Entre(r, .9, 1.8).toFixed(1)}" fill="#241A14" opacity=".8"/>`;
+  }
+  return s;
+}
+
+//alho picado -> pedacinhos cor de creme; é o alho da manteiga de alho;
+function AlhoPicado(r, quantos, raio) {
+  let s = "";
+  for (let i = 0; i < quantos; i++) {
+    const a = Entre(r, 0, Math.PI * 2), d = Math.sqrt(r()) * raio;
+    const x = (Math.cos(a) * d).toFixed(1), y = (Math.sin(a) * d).toFixed(1);
+    s += `<rect x="${x}" y="${y}" width="${Entre(r, 2.5, 4).toFixed(1)}" height="${Entre(r, 2, 3).toFixed(1)}" rx="1" fill="#F4E6C0" stroke="#D9C08A" stroke-width=".5" transform="rotate(${Entre(r, 0, 90).toFixed(0)} ${x} ${y})"/>`;
+  }
+  return s;
+}
+
+const MASSA = ["#E4AE56", "#F7D68E", "#A9732C", "#FFF3CF"];        //spaghetti -> fora, dentro, contorno e brilho;
+const MASSA_LARGA = ["#E8BC68", "#F9DFA0", "#B07C34", "#FFF6DA"];  //tagliatelle -> mais clarinha;
+const MASSA_NEGRA = ["#211D21", "#3E393F", "#000000", "#8C8592"];  //pasta nero -> tinta de choco;
+
+//cubinhos de bacon -> parte rosada, a gordura branca de lado e a borda tostada;
+function DesenharToucinho(r) {
+  return `<g transform="rotate(${Entre(r, 0, 90).toFixed(0)})">
+    <rect x="-7" y="-5" width="16" height="12" rx="3" fill="#000" opacity=".25"/>
+    <rect x="-8" y="-6" width="16" height="12" rx="3" fill="#C55E46" stroke="#7E2E1C" stroke-width="1"/>
+    <rect x="-8" y="2" width="16" height="4" rx="2" fill="#F4DDCC"/>
+    <rect x="-6" y="-4" width="6" height="2" rx="1" fill="#FFF" opacity=".35"/></g>`;
+}
+
+//massas de fio (spaghetti, tagliatelle e pasta nero);
+function DesenharPratoMassa(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  const n = nome.toLowerCase();
+  let ninho, cima;
+
+  if (/tagliatelle/.test(n)) { //carbonara -> tiras largas com o molho de ovo e queijo a brilhar, bacon, cogumelos e pimenta;
+    const natas = Manchas(r, 0, 0, 8, 0, 110, (x, y) => `<path d="${Bolha(x, y, Entre(r, 12, 24), .35, r)}" fill="#FBF1D6" opacity=".7"/>`);
+    ninho = Fios(r, 150, 30, 17, MASSA_LARGA) + `<g filter="url(#pDesfoqueLeve)" opacity=".6">${natas}</g>`;
+    cima = Espalhar(r, cx, cy, 16, 125, 2, DesenharToucinho, 1.5) + Espalhar(r, cx, cy, 6, 115, 3, DesenharCogumelo, 1.5) +
+      Peca(cx, cy, 0, 8, '');
+  } else if (/nero/.test(n)) { //massa preta gratinada no forno, com camarão e fiambre;
+    const gratinado = Manchas(r, 0, 0, 7, 0, 110, (x, y) => `<path d="${Bolha(x, y, Entre(r, 16, 26), .35, r)}" fill="url(#pGratinado)" opacity=".75"/>`);
+    ninho = Fios(r, 150, 80, 7, MASSA_NEGRA) + Molho(r, 110, "#B8452A", .35) + `<g filter="url(#pOrganico)">${gratinado}</g>`;
+    cima = Espalhar(r, cx, cy, 6, 120, 2, DesenharCamarao, 1.9) + Espalhar(r, cx, cy, 4, 115, 3, DesenharFiambre, 1.5);
+  } else if (/mammamia/.test(n)) { //natas com camarão, espinafres, pimentos e cogumelos;
+    ninho = Fios(r, 150, 85, 6.5, MASSA) + Molho(r, 120, "#F6E7C4", .5);
+    cima = Espalhar(r, cx, cy, 6, 120, 2, DesenharEspinafre, 1.6) + Espalhar(r, cx, cy, 7, 115, 3, DesenharCamarao, 1.9) +
+      Espalhar(r, cx, cy, 6, 120, 4, DesenharPimento, 1.5) + Espalhar(r, cx, cy, 4, 110, 5, DesenharCogumelo, 1.6) + Peca(cx, cy, 0, 9, Pimenta(r, 70, 140));
+  } else { //spaghetti bolonhesa -> monte de carne no meio, parmesão ralado e manjericão;
+    const carne = Manchas(r, 0, 0, 80, 0, 80, (x, y) => `<path d="${Bolha(x, y, Entre(r, 5, 10), .35, r)}" fill="${r() < .5 ? "#5A2814" : "#7A3A1E"}"/>`);
+    const brilhos = Manchas(r, 0, 0, 16, 0, 78, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="2" fill="#FFF" opacity=".4"/>`);
+    const queijo = Manchas(r, 0, 0, 55, 0, 92, (x, y) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Entre(r, 3, 6).toFixed(1)}" height="2.2" rx="1" fill="#FCF2CE"/>`);
+    ninho = Fios(r, 150, 85, 6.5, MASSA) +
+      `<path d="${Bolha(5, 9, 92, .2, r)}" fill="#3A1408" opacity=".45" filter="url(#pDesfoque)"/>
+       <path d="${Bolha(0, 0, 90, .2, r)}" fill="url(#pMolhoBolonhesa)" filter="url(#pOrganico)"/>${carne}${brilhos}${queijo}`;
+    cima = ""; //spaghetti bolonhesa -> só a massa e o molho, como no menu;
+  }
+
+  return { base: Prato(cx, cy), ingredientes: Peca(cx, cy, 0, 0, ninho) + cima };
+}
+
+//farfalle -> laço com as asas mais claras, o meio apertado e as pontas recortadas;
+function DesenharFarfalle(r) {
+  const forma = "M0 0 C -5 -9, -12 -15, -19 -13 L-17 -8 L-21 -4 L-18 0 L-21 4 L-17 8 L-19 13 C -12 15, -5 9, 0 0 C 5 9, 12 15, 19 13 L17 8 L21 4 L18 0 L21 -4 L17 -8 L19 -13 C 12 -15, 5 -9, 0 0 Z";
+  let estrias = ""; //riscas finas que saem do meio -> é o que a massa tem quando é apertada;
+  for (const a of [-50, -25, 0, 25, 50]) {
+    estrias += `<path d="M-3 0 L${(-17 * Math.cos(a / 57.3)).toFixed(1)} ${(14 * Math.sin(a / 57.3)).toFixed(1)} M3 0 L${(17 * Math.cos(a / 57.3)).toFixed(1)} ${(14 * Math.sin(a / 57.3)).toFixed(1)}" stroke="#C99447" stroke-width=".8" opacity=".6"/>`;
+  }
+  return `<path d="${forma}" transform="translate(2 3)" fill="#5E3E12" opacity=".35"/>
+    <path d="${forma}" fill="url(#pFarfalle)" stroke="#A9772E" stroke-width="1"/>
+    ${estrias}
+    <ellipse rx="4" ry="7" fill="#C98E3E"/><ellipse cx="-1" cy="-2" rx="1.5" ry="3" fill="#FFE9B5" opacity=".9"/>
+    <path d="M-15 -10 q-3 2 -2 6" stroke="#FFF4D2" stroke-width="2" fill="none" stroke-linecap="round" opacity="${Entre(r, .5, .9).toFixed(2)}"/>`;
+}
+
+//fusilli -> duas tiras torcidas uma à volta da outra (duas ondas desencontradas) -> é assim que o parafuso se vê de lado;
+function DesenharFusilli() {
+  const onda = (fase) => {
+    let d = "";
+    for (let k = 0; k <= 30; k++) {
+      const x = -22 + k * 44 / 30;
+      const y = 4.5 * Math.sin((x + 22) / 44 * Math.PI * 5 + fase); //2 voltas e meia ao longo da peça;
+      d += (k ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return d;
+  };
+  const tras = onda(Math.PI), frente = onda(0);
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${frente}" stroke="#000" stroke-width="10" opacity=".2" transform="translate(2 3)"/>
+    <path d="${tras}" stroke="#8E5E1E" stroke-width="10"/><path d="${tras}" stroke="#D29A48" stroke-width="7.5"/>
+    <path d="${frente}" stroke="#9E6A24" stroke-width="10"/><path d="${frente}" stroke="#F5D48A" stroke-width="7.5"/>
+    <path d="${frente}" stroke="#FFF4D2" stroke-width="2" transform="translate(-.5 -1.5)" opacity=".85"/></g>`;
+}
+
+//massas curtas -> um monte de peças em cima do molho, as do meio por cima das outras;
+function Monte(r, cx, cy, quantos, raio, ordem, desenho, escala) {
+  const pecas = [];
+  for (let i = 0; i < quantos; i++) {
+    const a = Entre(r, 0, Math.PI * 2), d = Math.sqrt(r()) * raio;
+    pecas.push({ d, x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rodar: Entre(r, 0, 360).toFixed(0) });
+  }
+  pecas.sort((a, b) => b.d - a.d); //de fora para dentro -> as do meio ficam em cima e parece um monte;
+  return pecas.map((p, i) => Peca(p.x, p.y, p.rodar, ordem + i % 6, `<g transform="scale(${(escala * (1.08 - p.d / raio * .12)).toFixed(2)})">${desenho(r)}</g>`)).join("");
+}
+
+function DesenharPratoMassaCurta(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  if (/farfalle/i.test(nome)) { //4 queijos -> molho de queijo cremoso, gorgonzola, tomate cherry, cogumelos e bacon;
+    const molho = Molho(r, 150, "#F1D88E", .95);
+    const massa = Monte(r, cx, cy, 34, 130, 1, DesenharFarfalle, 2.1);
+    const queijo = Manchas(r, 0, 0, 10, 0, 115, (x, y) => `<path d="${Bolha(x, y, Entre(r, 10, 18), .4, r)}" fill="#FBEFC6" opacity=".75"/>`); //molho por cima de algumas peças;
+    const cima = Peca(cx, cy, 0, 7, `<g filter="url(#pDesfoqueLeve)">${queijo}</g>`) +
+      Espalhar(r, cx, cy, 6, 115, 3, DesenharCherry, 1.5) + Espalhar(r, cx, cy, 5, 115, 4, DesenharCogumelo, 1.5) +
+      Espalhar(r, cx, cy, 10, 120, 5, DesenharToucinho, 1.4);
+    return { base: Prato(cx, cy), ingredientes: Peca(cx, cy, 0, 0, molho) + massa + cima };
+  }
+  //fusilli itália -> carne picada, salame e cebola caramelizada crocante (sem molho, não está no menu);
+  const molho = `<circle r="135" fill="#E9B866" opacity=".25" filter="url(#pDesfoque)"/>`; //só o brilho do azeite por baixo da massa;
+  const massa = Monte(r, cx, cy, 60, 132, 1, DesenharFusilli, 1.6);
+  const cima = Espalhar(r, cx, cy, 34, 125, 3, DesenharCarnePicada, 1.4) + Espalhar(r, cx, cy, 5, 105, 4, DesenharSalame, 1.1) +
+    Espalhar(r, cx, cy, 10, 120, 5, DesenharCebolaFrita, 1.8);
+  return { base: Prato(cx, cy), ingredientes: Peca(cx, cy, 0, 0, molho) + massa + cima };
+}
+
+//fatia de lasanha vista de cima e de lado -> vê-se as camadas de massa, molho e bechamel, e o queijo gratinado;
+function DesenharLasanha(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  const vegetariana = /vegetariana/i.test(nome);
+  const molho = vegetariana ? "#C0482A" : "#8E3018"; //a de carne tem o molho mais escuro;
+  const camadas = ["#E8BE6E", molho, "#F7EEDA", "#E8BE6E", vegetariana ? "#3E6A2C" : molho, "#F7EEDA", "#E8BE6E"];
+  const alto = 10; //altura de cada camada;
+
+  let frente = "", lado = "";
+  camadas.forEach((cor, i) => {
+    const y0 = i * alto, y1 = y0 + alto;
+    //a borda de cada camada é ondulada -> parece massa a sério e não riscas de uma bandeira;
+    frente += `<path d="M-95 ${y0} q20 ${Entre(r, -2, 2).toFixed(1)} 40 0 t40 0 t40 0 t40 0 L65 ${y1} L-95 ${y1} Z" fill="${cor}"/>`;
+    lado += `<path d="M65 ${y0} L95 ${y0 - 60} L95 ${y1 - 60} L65 ${y1} Z" fill="${cor}"/>`;
+  });
+  const fundo = camadas.length * alto;
+  const topo = `M-65 -60 L95 -60 L65 0 L-95 0 Z`; //paralelogramo -> é o de cima da fatia;
+  const tostado = Manchas(r, 0, -30, 18, 0, 55, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${Entre(r, 4, 11).toFixed(1)}" ry="${Entre(r, 2, 5).toFixed(1)}" fill="#9A5A1A" opacity="${Entre(r, .35, .7).toFixed(2)}"/>`);
+
+  const fatia = `
+    <path d="M-95 ${fundo + 6} L65 ${fundo + 6} L100 ${fundo - 50} L100 ${fundo - 40} L70 ${fundo + 18} L-95 ${fundo + 18} Z" fill="#000" opacity=".35" filter="url(#pDesfoque)"/>
+    ${frente}
+    <g>${lado}</g>
+    <path d="M65 0 L95 -60 L95 ${fundo - 60} L65 ${fundo} Z" fill="#000" opacity=".22"/>
+    <path d="M-95 0 L65 0 L65 ${fundo} L-95 ${fundo} Z" fill="none" stroke="#7A4A1A" stroke-width="1.2" opacity=".5"/>
+    <path d="${topo}" fill="url(#pGratinado)"/>
+    <path d="${topo}" fill="none" stroke="#A8641F" stroke-width="3" opacity=".7"/>
+    <g filter="url(#pDesfoqueLeve)">${tostado}</g>
+    <path d="M-95 0 q20 8 40 0 t40 3 t40 -3 t40 2" stroke="${molho}" stroke-width="5" fill="none" opacity=".8"/>
+    <ellipse cx="-10" cy="-40" rx="40" ry="6" fill="#FFF" opacity=".3" transform="rotate(-8 -10 -40)"/>`;
+
+  const ingredientes = [
+    Peca(cx - 10, cy + 70, 0, 0, `<path d="${Bolha(0, 0, 60, .3, r)}" transform="scale(2.3 .85)" fill="${molho}" opacity=".9" filter="url(#pOrganico)"/><ellipse cx="-50" cy="-10" rx="30" ry="5" fill="#FFF" opacity=".25"/>`), //o molho escorre por baixo da fatia;
+    Peca(cx + 5, cy - 15, -6, 1, `<g transform="scale(1.6)">${fatia}</g>`)
+  ];
+  if (vegetariana) { //espinafres, cebola roxa, tomate cherry, pimentos e cogumelos -> os do menu;
+    ingredientes.push(
+      Peca(cx - 60, cy - 70, 20, 3, `<g transform="scale(1.3)">${DesenharEspinafre(r)}</g>`),
+      Peca(cx - 10, cy - 88, 0, 4, `<g transform="scale(1.2)">${DesenharCherry()}</g>`),
+      Peca(cx + 40, cy - 74, -10, 5, `<g transform="scale(1.2)">${DesenharCogumelo()}</g>`),
+      Peca(cx + 85, cy - 92, 30, 6, `<g transform="scale(1.2)">${DesenharPimento(r)}</g>`),
+      Peca(cx + 20, cy - 52, 0, 7, `<g transform="scale(1.1)">${DesenharCebolaRoxa(r)}</g>`));
+  }
+  return { base: Prato(cx, cy), ingredientes: ingredientes.join("") };
+}
+
+//pão de alho -> pão redondo com manteiga de alho, mozzarella derretida e bacon;
+function DesenharPaoAlho(r) {
+  const queijo = Manchas(r, 0, 0, 6, 0, 42, (x, y) => `<path d="${Bolha(x, y, Entre(r, 14, 22), .25, r)}" fill="#FDF3D2"/>`);
+  const tostado = Manchas(r, 0, 0, 10, 0, 50, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${Entre(r, 3, 7).toFixed(1)}" ry="${Entre(r, 2, 4).toFixed(1)}" fill="#C4802F" opacity=".45"/>`);
+  let bacon = "";
+  for (let i = 0; i < 4; i++) bacon += `<g transform="translate(${Entre(r, -32, 32).toFixed(1)} ${Entre(r, -32, 32).toFixed(1)}) rotate(${Entre(r, 0, 180).toFixed(0)}) scale(.9)">${DesenharBacon(r)}</g>`;
+  return `<ellipse cx="6" cy="10" rx="80" ry="76" fill="#000" opacity=".45" filter="url(#pDesfoque)"/>
+    <path d="${Bolha(0, 0, 78, .03, r)}" fill="url(#pMassa)" filter="url(#pGrao)"/>
+    <path d="${Bolha(0, 0, 62, .05, r)}" fill="#F0C574"/>
+    <g filter="url(#pOrganico)">${queijo}</g><g filter="url(#pDesfoque)">${tostado}</g>
+    ${bacon}${AlhoPicado(r, 22, 58)}
+    <ellipse cx="-26" cy="-32" rx="28" ry="9" fill="#FFF" opacity=".3" transform="rotate(-30 -26 -32)"/>`;
+}
+
+function DesenharPratoPaoAlho(cx, cy, nome) { //em cima da tábua, como a burrata -> é pão, não vai no prato;
+  const r = Aleatorio(nome);
+  return {
+    base: Tabua(cx, cy),
+    ingredientes: Peca(cx - 70, cy - 62, 0, 0, `<g transform="scale(1.55)">${DesenharPaoAlho(r)}</g>`) + Peca(cx + 72, cy + 66, 30, 1, `<g transform="scale(1.55)">${DesenharPaoAlho(r)}</g>`)
+  };
+}
+
+//asinhas -> há duas partes da asa: a coxinha (redonda de um lado, com o ossinho do outro) e a do meio (achatada, com dois ossos);
+function DesenharAsa(r, tipo) {
+  const coxinha = "M-30 -6 C -20 -7, -12 -10, -4 -16 C 10 -24, 38 -20, 38 0 C 38 20, 10 24, -4 16 C -12 10, -20 7, -30 6 Z";
+  const meio = "M-30 -9 C -18 -19, 18 -19, 30 -9 C 37 -3, 37 3, 30 9 C 18 19, -18 19, -30 9 C -37 3, -37 -3, -30 -9 Z";
+  const forma = tipo === "meio" ? meio : coxinha;
+  const ossos = tipo === "meio"
+    ? `<ellipse cx="-34" cy="-3" rx="4" ry="3.5" fill="#EBDBBC" stroke="#B9A27A"/><ellipse cx="34" cy="3" rx="4" ry="3.5" fill="#EBDBBC" stroke="#B9A27A"/>`
+    : `<ellipse cx="-33" cy="0" rx="6" ry="7" fill="#EBDBBC" stroke="#B9A27A"/><ellipse cx="-34" cy="-2" rx="2.5" ry="2" fill="#FFF" opacity=".7"/>`;
+  let tostado = "";
+  for (let i = 0; i < 6; i++) { //o barbecue caramelizado queima um bocadinho -> manchas escuras;
+    tostado += `<ellipse cx="${Entre(r, -20, 30).toFixed(1)}" cy="${Entre(r, -12, 12).toFixed(1)}" rx="${Entre(r, 3, 7).toFixed(1)}" ry="${Entre(r, 2, 4).toFixed(1)}" fill="#2A0C04" opacity=".45"/>`;
+  }
+  return `${ossos}
+    <path d="${forma}" transform="translate(4 7)" fill="#000" opacity=".35" filter="url(#pDesfoqueLeve)"/>
+    <path d="${forma}" fill="url(#pAsa)" stroke="#3E1206" stroke-width="1.3"/>
+    <g filter="url(#pDesfoqueLeve)">${tostado}</g>
+    <path d="M-14 -11 C -2 -18, 18 -18, 28 -8" stroke="#FFD2AE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
+    <path d="M-6 -12 C 2 -15, 10 -15, 16 -13" stroke="#FFF" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="${Entre(r, -4, 12).toFixed(1)}" cy="9" rx="6" ry="1.8" fill="#FFF" opacity=".25"/>`;
+}
+
+function DesenharPratoAsinhas(cx, cy, nome) { //as 6 asas num monte e a taça de molho barbecue ao lado, como chegam à mesa;
+  const r = Aleatorio(nome);
+  const lugares = [[-65, -75, 30, "coxinha"], [40, -90, -20, "meio"], [-110, 10, 80, "meio"], [-25, -5, -35, "coxinha"], [70, -10, 15, "coxinha"], [-45, 85, -10, "meio"]];
+  const asas = lugares.map(([x, y, a, tipo], i) => Peca(cx + x, cy + y, a, i, `<g transform="scale(1.65)">${DesenharAsa(r, tipo)}</g>`)).join("");
+  const pingos = Manchas(r, -20, 0, 8, 60, 130, (x, y) => `<path d="${Bolha(x, y, Entre(r, 5, 10), .3, r)}" fill="#7A2A10" opacity=".7"/>`); //pingos de molho no prato;
+  const taca = `<circle cx="6" cy="10" r="48" fill="#000" opacity=".35" filter="url(#pDesfoque)"/>
+    <circle r="48" fill="#F5F0E8" stroke="#CFC6B8" stroke-width="2"/>
+    <circle r="36" fill="url(#pAsa)"/>
+    <ellipse cx="-11" cy="-13" rx="13" ry="5" fill="#FFF" opacity=".4" transform="rotate(-25 -11 -13)"/>`;
+  return { base: Prato(cx, cy) + `<g transform="translate(${cx} ${cy})">${pingos}</g>`, ingredientes: asas + Peca(cx + 100, cy + 100, 0, 6, taca) };
+}
+
+//bife da vazia grelhado -> marcas da grelha, gordura de lado e manteiga de alho a derreter;
+function DesenharPratoBife(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  let marcas = "";
+  for (let x = -60; x <= 60; x += 24) { //riscas da grelha em diagonal;
+    marcas += `<path d="M${x - 18} -32 L${x + 18} 32" stroke="#220E05" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
+    marcas += `<path d="M${x - 14} -32 L${x + 22} 32" stroke="#A46A45" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`;
+  }
+  const bife = `<ellipse cx="8" cy="12" rx="104" ry="72" fill="#000" opacity=".45" filter="url(#pDesfoque)"/>
+    <path d="${Bolha(0, 0, 70, .08, r)}" transform="scale(1.45 1)" fill="url(#pBife)"/>
+    <path d="M-94 -22 C -72 -64, 42 -74, 94 -30" stroke="#F3E0C6" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M-90 -26 C -70 -60, 40 -70, 90 -34" stroke="#C9A27A" stroke-width="2" fill="none" opacity=".6"/>
+    ${marcas}
+    <ellipse cx="-34" cy="-26" rx="36" ry="8" fill="#FFF" opacity=".15"/>`;
+  const manteiga = `<path d="${Bolha(0, 4, 30, .25, r)}" fill="#F7E1A0" opacity=".6" filter="url(#pDesfoqueLeve)"/>
+    <rect x="-15" y="-13" width="30" height="24" rx="6" fill="#FBEBB0" stroke="#E2C470" stroke-width="1.2"/>
+    <rect x="-10" y="-9" width="13" height="5" rx="2" fill="#FFF" opacity=".7"/>${AlhoPicado(r, 10, 13)}`;
+  return {
+    base: Prato(cx, cy),
+    ingredientes: Peca(cx - 5, cy + 5, -8, 0, `<g transform="scale(1.6)">${bife}</g>`) + Peca(cx + 14, cy - 8, 12, 2, `<g transform="scale(1.9)">${manteiga}</g>`) +
+      ''
+  };
+}
+
+//francesinha -> sanduíche vista de cima e de lado (pão, carne e pão), coberta de queijo derretido, num lago de molho;
+function DesenharPratoFrancesinha(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  const molho = `<path d="${Bolha(0, 0, 172, .06, r)}" fill="url(#pMolhoFrancesinha)" filter="url(#pOrganico)"/>
+    ${Manchas(r, 0, 0, 12, 120, 165, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${Entre(r, 6, 14).toFixed(1)}" ry="${Entre(r, 2, 4).toFixed(1)}" fill="#FFF" opacity=".35"/>`)}`;
+
+  //camadas da frente -> pão, carne (peru ou vitela) e pão;
+  const camadas = [["#E9C68A", 16], ["#8A4A2A", 12], ["#E9C68A", 16]];
+  let frente = "", lado = "", y = 0;
+  for (const [cor, alto] of camadas) {
+    frente += `<path d="M-80 ${y} L60 ${y} L60 ${y + alto} L-80 ${y + alto} Z" fill="${cor}"/>`;
+    lado += `<path d="M60 ${y} L85 ${y - 50} L85 ${y + alto - 50} L60 ${y + alto} Z" fill="${cor}"/>`;
+    y += alto;
+  }
+  const tostado = Manchas(r, 0, -25, 14, 0, 45, (x, yy) => `<ellipse cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${Entre(r, 4, 10).toFixed(1)}" ry="${Entre(r, 2, 5).toFixed(1)}" fill="#B9702A" opacity="${Entre(r, .35, .6).toFixed(2)}"/>`);
+  //queijo a escorrer pela frente -> pingos que descem do topo;
+  let pingos = "";
+  for (let x = -72; x <= 50; x += 18) pingos += `<path d="M${x} 0 q4 ${Entre(r, 10, 22).toFixed(0)} 8 0 Z" fill="#F7DFA0"/>`;
+  const sandes = `
+    <path d="M-80 ${y + 4} L60 ${y + 4} L90 ${y - 40} L90 ${y - 30} L64 ${y + 14} L-80 ${y + 14} Z" fill="#000" opacity=".35" filter="url(#pDesfoque)"/>
+    ${frente}<g>${lado}</g>
+    <path d="M60 0 L85 -50 L85 ${y - 50} L60 ${y} Z" fill="#000" opacity=".2"/>
+    <path d="M-55 -50 L85 -50 L60 0 L-80 0 Z" fill="url(#pQueijo)" stroke="#D9A85A" stroke-width="2"/>
+    ${pingos}
+    <g filter="url(#pDesfoqueLeve)">${tostado}</g>
+    <path d="M-60 -20 q30 10 60 0 t50 4" stroke="#C4532B" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round"/>
+    <ellipse cx="-10" cy="-34" rx="34" ry="6" fill="#FFF" opacity=".35" transform="rotate(-8 -10 -34)"/>`;
+  return {
+    base: Prato(cx, cy),
+    ingredientes: Peca(cx, cy, 0, 0, molho) + Peca(cx + 5, cy - 10, -6, 1, `<g transform="scale(1.6)">${sandes}</g>`)
+  };
+}
+
+//folha de alface -> forma ondulada, clara no meio e mais escura nas pontas, com o nervo branco;
+function DesenharAlface(r) {
+  return `<g transform="rotate(${Entre(r, 0, 360).toFixed(0)})">
+    <path d="${Bolha(2, 4, 28, .3, r)}" transform="scale(1.35 .9)" fill="#1F4A12" opacity=".3"/>
+    <path d="${Bolha(0, 0, 28, .3, r)}" transform="scale(1.35 .9)" fill="url(#pAlface)" stroke="#3E7A24" stroke-width="1.2"/>
+    <path d="M-32 0 Q0 -4 34 2" stroke="#E6F4C6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-12 -1 l-7 -11 M6 0 l-5 -12 M-6 0 l-6 11 M12 1 l-4 11" stroke="#D2EBA6" stroke-width="1.4" fill="none" opacity=".85"/></g>`;
+}
+
+//metade de tomate cherry -> vê-se o corte com as sementes;
+function DesenharCherry() {
+  return `<circle cx="2" cy="3" r="13" fill="#000" opacity=".25"/>
+    <circle r="13" fill="url(#pTomate)"/><circle r="9.5" fill="#F27A5C"/>
+    <path d="M0 -8 L0 8" stroke="#E0573A" stroke-width="2"/>
+    <ellipse cx="-4" cy="-2" rx="2.4" ry="3.5" fill="#F8E0A8"/><ellipse cx="4" cy="2" rx="2.4" ry="3.5" fill="#F8E0A8"/>
+    <ellipse cx="-5" cy="-8" rx="4" ry="1.8" fill="#FFF" opacity=".5"/>`;
+}
+
+//fio de molho por cima da salada -> balsâmico escuro ou iogurte branco (este leva sombra para se ver no prato);
+function FioMolho(cor, sombra) {
+  const fio = (c, w) => `<path d="M-120 -40 C -80 -80, -40 0, 0 -30 S 80 10, 125 -20 M-110 50 C -60 20, -20 80, 30 50 S 100 60, 115 85" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  return (sombra ? `<g transform="translate(2 3)" opacity=".45">${fio(sombra, 6)}</g>` : "") + fio(cor, 5);
+}
+
+function DesenharPratoSalada(cx, cy, nome) {
+  const r = Aleatorio(nome);
+  const n = nome.toLowerCase();
+  let folhas = Espalhar(r, cx, cy, 20, 135, 0, DesenharAlface, 1.6);
+  let cima;
+  if (/frango/.test(n)) { //frango, rúcula, cherry e balsâmico;
+    folhas += Espalhar(r, cx, cy, 8, 130, 1, DesenharRucula, 1.5);
+    cima = Espalhar(r, cx, cy, 7, 120, 2, DesenharCherry, 1.5) + Espalhar(r, cx, cy, 10, 110, 3, DesenharFrango, 1.9) + Peca(cx, cy, 0, 7, FioMolho("#3B1D14"));
+  } else if (/ver[aã]o/.test(n)) { //camarão, azeitonas, cherry e molho de iogurte;
+    folhas += Espalhar(r, cx, cy, 8, 130, 1, DesenharRucula, 1.5);
+    cima = Espalhar(r, cx, cy, 7, 120, 2, DesenharCherry, 1.5) + Espalhar(r, cx, cy, 7, 110, 3, DesenharCamarao, 1.9) +
+      Espalhar(r, cx, cy, 7, 120, 4, DesenharAzeitona, 1.6) + Peca(cx, cy, 0, 7, FioMolho("#FBF8F0", "#8C7F6A"));
+  } else { //alface e tomate -> folhas e rodelas de tomate;
+    cima = Espalhar(r, cx, cy, 8, 115, 2, DesenharTomate, 1.8);
+  }
+  return { base: Prato(cx, cy), ingredientes: folhas + cima };
+}
+
+//escolhe o desenho pelo nome do prato -> devolve null se for pizza;
+function OutroPrato(nome, cx, cy) {
+  const n = nome.toLowerCase();
+  if (/^p[aã]o de alho/.test(n)) return DesenharPratoPaoAlho(cx, cy, nome);
+  if (/^asinhas/.test(n)) return DesenharPratoAsinhas(cx, cy, nome);
+  if (/^lasanha/.test(n)) return DesenharLasanha(cx, cy, nome);
+  if (/^(spaghetti|tagliatelle|pasta nero)/.test(n)) return DesenharPratoMassa(cx, cy, nome);
+  if (/^(farfalle|fusilli)/.test(n)) return DesenharPratoMassaCurta(cx, cy, nome);
+  if (/^bife/.test(n)) return DesenharPratoBife(cx, cy, nome);
+  if (/^francesinha/.test(n)) return DesenharPratoFrancesinha(cx, cy, nome);
+  if (/^salada/.test(n)) return DesenharPratoSalada(cx, cy, nome);
+  return null;
 }
 
 //======================================================================;

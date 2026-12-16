@@ -6,6 +6,7 @@
   <title>Mamma Mia | Pizzaria na Covilhã</title>
   <meta name="description" content="Pizzas, massas e saladas no centro da Covilhã. Comer no local, para levar e entrega ao domicílio.">
   <meta name="theme-color" content="#1C1714">
+  <link rel="icon" type="image/png" href="imagens/icone.png">
 
   <!-- segurança -> o browser só corre código deste site; se alguém conseguir meter um script de fora, é bloqueado; -->
   <!-- o mapa do Google é a única coisa de fora que pode entrar (frame-src); -->
@@ -13,7 +14,7 @@
   <!-- segurança -> quando se carrega num link para outro site, esse site não fica a saber de que página vinha a pessoa; -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
-  <link rel="stylesheet" href="estilos.css?v=44">
+  <link rel="stylesheet" href="estilos.css?v=46">
 </head>
 <body class="a-carregar">
 
@@ -56,6 +57,15 @@
       <radialGradient id="pClara" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F7F3EB"/><stop offset="1" stop-color="#D9CFBF"/></radialGradient>
       <radialGradient id="pCorte" cx=".5" cy=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".8" stop-color="#FBF8F2"/><stop offset="1" stop-color="#E6DED0"/></radialGradient>
       <radialGradient id="pGemaCozida" cx=".45" cy=".42"><stop offset="0" stop-color="#FCDD7E"/><stop offset=".75" stop-color="#F3C454"/><stop offset="1" stop-color="#E2AA3C"/></radialGradient>
+      <!-- massas, entradas, pratos e saladas -> loiça, queijo gratinado, molhos e carne; -->
+      <radialGradient id="pPrato" cx=".45" cy=".42"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".8" stop-color="#F2EDE4"/><stop offset="1" stop-color="#D3C9B9"/></radialGradient>
+      <radialGradient id="pPratoFundo" cx=".45" cy=".42"><stop offset="0" stop-color="#FBF8F3"/><stop offset="1" stop-color="#E8E1D4"/></radialGradient>
+      <radialGradient id="pGratinado" cx=".45" cy=".4"><stop offset="0" stop-color="#F8DE9A"/><stop offset=".7" stop-color="#E9BC63"/><stop offset="1" stop-color="#C98A35"/></radialGradient>
+      <radialGradient id="pAsa" cx=".4" cy=".35"><stop offset="0" stop-color="#C9602F"/><stop offset=".7" stop-color="#9A3A18"/><stop offset="1" stop-color="#6A220C"/></radialGradient>
+      <radialGradient id="pBife" cx=".45" cy=".4"><stop offset="0" stop-color="#8E4E2C"/><stop offset=".8" stop-color="#6B3519"/><stop offset="1" stop-color="#4A220E"/></radialGradient>
+      <radialGradient id="pMolhoFrancesinha" cx=".45" cy=".42"><stop offset="0" stop-color="#E0743E"/><stop offset=".8" stop-color="#C4532B"/><stop offset="1" stop-color="#9C3A1C"/></radialGradient>
+      <linearGradient id="pAlface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B7DA7E"/><stop offset=".6" stop-color="#7FB54A"/><stop offset="1" stop-color="#4E8A2E"/></linearGradient>
+      <linearGradient id="pFarfalle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9A24E"/><stop offset=".25" stop-color="#F8DD9E"/><stop offset=".5" stop-color="#C98E3E"/><stop offset=".75" stop-color="#F8DD9E"/><stop offset="1" stop-color="#D9A24E"/></linearGradient>
       <radialGradient id="pBrilho"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
 
       <!-- madeira -> ruido esticado para os lados parece as linhas da tabua; -->
@@ -87,7 +97,7 @@
 
   <!-- barra de cima -> esta sempre a vista para ligar ou ir ao menu; -->
   <header class="barra" id="barra">
-    <a class="logo" href="#inicio">MAMMA MIA</a>
+    <a class="logo" href="#inicio"><img src="imagens/logo.png" alt="Mamma Mia" width="426" height="98"></a>
     <!-- no telemóvel e no tablet estes links ficam dentro do menu hambúrguer; -->
     <nav class="links" id="links" aria-label="Secções">
       <a href="#menu"><span lang="pt">Menu</span><span lang="en">Menu</span></a>
@@ -181,7 +191,7 @@
             <div class="lista" id="lista" role="tabpanel" aria-live="polite"></div>
           </div>
 
-          <!-- pizza do lado -> muda com a pizza escolhida; -->
+          <!-- pizza do lado -> muda com o prato escolhido; -->
           <aside class="vista" id="vista" aria-live="polite">
             <svg class="vista-pizza" id="vistaPizza" viewBox="-10 -10 540 550" role="img">
               <g class="vista-escala" id="vistaEscala">
@@ -191,8 +201,8 @@
             </svg>
             <div class="vista-info">
               <p class="mao">
-                <span class="so-rato"><span lang="pt">passe o rato por cima de uma pizza para a ver</span><span lang="en">hover over a pizza to see it</span></span>
-                <span class="so-toque"><span lang="pt">toque numa pizza para a ver</span><span lang="en">tap a pizza to see it</span></span>
+                <span class="so-rato"><span lang="pt">passe o rato por cima de um prato para o ver</span><span lang="en">hover over a dish to see it</span></span>
+                <span class="so-toque"><span lang="pt">toque num prato para o ver</span><span lang="en">tap a dish to see it</span></span>
               </p>
               <h3 id="vistaNome"></h3>
               <div class="tamanhos-botoes" id="tamanhosBotoes" role="radiogroup" data-pt="Tamanho" data-en="Size">
@@ -299,7 +309,7 @@
     <div class="wrap rodape-topo">
       <!-- marca -> frase à mão com o risco vermelho ao lado; -->
       <div class="rodape-marca">
-        <a class="logo" href="#">MAMMA MIA</a>
+        <a class="logo" href="#"><img src="imagens/logo.png" alt="Mamma Mia" width="426" height="98"></a>
         <p class="rodape-frase"><span lang="pt">Pizza no forno, no centro da Covilhã.</span><span lang="en">Oven-baked pizza in the heart of Covilhã.</span></p>
         <p><span lang="pt">Comer aqui, pedir para levar ou pedir para entregar. Temos Wi-Fi disponível.</span><span lang="en">Eat in, order to take away or order for delivery. We have free Wi-Fi.</span></p>
         <a class="reclamacoes" href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener noreferrer">
@@ -371,9 +381,9 @@
   </dialog>
 
   <!-- o pizza.js vem primeiro -> o site.js usa as funções dele; -->
-  <script src="pizza.js?v=44"></script>
-  <script src="site.js?v=44"></script>
+  <script src="pizza.js?v=46"></script>
+  <script src="site.js?v=46"></script>
   <!-- neve no início e no rodapé -> para tirar a neve, apaga só esta linha; -->
-  <script src="neve.js?v=44"></script>
+  <script src="neve.js?v=46"></script>
 </body>
 </html>

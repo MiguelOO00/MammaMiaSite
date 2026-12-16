@@ -232,6 +232,11 @@ ul {
   color: var(--tinta);
   transition: opacity .3s ease;
 }
+.logo img {
+  display: block;
+  height: 36px; /* no telemóvel a barra tem 60px -> o logótipo cabe com folga; */
+  width: auto;
+}
 .logo:hover {
   opacity: .55; /* a cor fica igual, só escurece um pouco; */
 }
@@ -370,6 +375,9 @@ ul {
 }
 .rodape p {
   margin: 0 0 .3rem;
+}
+.rodape .logo img {
+  height: 60px;
 }
 .rodape .logo {
   display: inline-block;
@@ -559,6 +567,9 @@ ul {
   .wrap {
     padding: 0 48px; /* margem pequena e sempre igual -> num monitor grande o site estica em vez de ficar com bordas enormes; */
     max-width: 1920px; /* só para ecrãs maiores que 1920 -> aí as linhas do menu ficavam compridas demais; */
+  }
+  .barra .logo img {
+    height: 50px; /* no computador a barra é mais alta -> o logótipo cresce; */
   }
   .barra {
     height: 84px;

@@ -322,11 +322,10 @@ function desenharMenu() {
   $("lista").innerHTML = html;
   $("lista").dataset.tamanho = tamanho; //o css pinta de vermelho a coluna deste tamanho;
 
-  //nota da categoria (tipo a dos extras) e pizza do lado -> nas massas e saladas não há pizza para mostrar;
+  //nota da categoria (tipo a dos extras) -> agora todos os pratos têm desenho, por isso a pizza do lado aparece sempre;
   const atual = categoriaDe(categoria);
   $("notaCategoria").hidden = aPesquisar || !atual.nota;
   $("notaCategoria").innerHTML = duasLinguas(atual.nota);
-  document.querySelector(".menu-grelha").classList.toggle("sem-vista", !aPesquisar && !tresPrecos(atual.itens[0]));
 }
 
 
