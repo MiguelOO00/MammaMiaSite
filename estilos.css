@@ -1558,7 +1558,8 @@ ul {
 }
 .turnos {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap; /* num telemóvel muito estreito o jantar passa para baixo, em vez de partir as horas; */
+  gap: .8rem 1.6rem;
   margin: 1.4rem 0 .6rem;
 }
 .turnos small {
@@ -1570,8 +1571,9 @@ ul {
 }
 .turnos b {
   font-weight: 300;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-size: clamp(1.5rem, 2.4vw, 1.85rem);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* "12:00 – 14:30" fica sempre numa linha só; */
 }
 .contactos {
   display: grid;
@@ -1711,7 +1713,7 @@ ul {
     position: absolute; /* no computador o cartao fica por cima do mapa, em baixo; */
     left: 20px;
     bottom: 36px; /* para nao tapar os creditos do Google; */
-    width: 300px;
+    width: 330px; /* a morada cabe toda numa linha; */
     border: 1px solid var(--linha);
     border-radius: 12px;
     background: color-mix(in srgb, var(--papel) 96%, transparent);
