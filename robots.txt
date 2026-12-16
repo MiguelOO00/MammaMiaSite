@@ -1,0 +1,6 @@
+# o google e os outros motores de pesquisa podem ver o site todo;
+User-agent: *
+Allow: /
+
+# lista das páginas do site -> ajuda o google a encontrá-las;
+Sitemap: https://mammamiacovilha.pt/sitemap.xml

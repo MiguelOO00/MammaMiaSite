@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- páginas do site que o google deve conhecer; a data é a da última alteração; -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://mammamiacovilha.pt/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mammamiacovilha.pt/termos.html</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mammamiacovilha.pt/privacidade.html</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+</urlset>

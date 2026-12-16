@@ -8,6 +8,82 @@
   <meta name="theme-color" content="#1C1714">
   <link rel="icon" type="image/png" href="imagens/icone.png">
 
+  <!-- google -> este é o endereço oficial do site; o github.io e o workers.dev contam como cópias e não aparecem nos resultados; -->
+  <link rel="canonical" href="https://mammamiacovilha.pt/">
+
+  <!-- partilhas -> o que aparece quando se manda o link no WhatsApp, Facebook ou Instagram (título, frase e imagem); -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mamma Mia">
+  <meta property="og:locale" content="pt_PT">
+  <meta property="og:url" content="https://mammamiacovilha.pt/">
+  <meta property="og:title" content="Mamma Mia | Pizzaria na Covilhã">
+  <meta property="og:description" content="Pizzas, massas e saladas no centro da Covilhã. Comer no local, para levar e entrega ao domicílio.">
+  <meta property="og:image" content="https://mammamiacovilha.pt/imagens/partilha.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- google -> ficha do restaurante (morada, telefone, horário, redes) num formato que o google lê sozinho; -->
+  <!-- não é código que corre, são só dados, por isso o Content-Security-Policy não o bloqueia; -->
+  <!-- se o horário ou o telefone mudarem no site.json, têm de mudar aqui também; -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://mammamiacovilha.pt/#site",
+        "url": "https://mammamiacovilha.pt/",
+        "name": "Mamma Mia",
+        "alternateName": "Mamma Mia Covilhã",
+        "inLanguage": "pt-PT"
+      },
+      {
+        "@type": "Restaurant",
+        "@id": "https://mammamiacovilha.pt/#restaurante",
+        "name": "Mamma Mia",
+        "description": "Pizzaria no centro da Covilhã. Pizzas, massas e saladas para comer no local, levar ou entrega ao domicílio.",
+        "url": "https://mammamiacovilha.pt/",
+        "image": "https://mammamiacovilha.pt/imagens/partilha.jpg",
+        "logo": "https://mammamiacovilha.pt/imagens/logo.png",
+        "telephone": "+351275336107",
+        "servesCuisine": ["Pizza", "Italiana"],
+        "hasMenu": "https://mammamiacovilha.pt/#menu",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Rua Marquês de Ávila e Bolama, 6",
+          "postalCode": "6200",
+          "addressLocality": "Covilhã",
+          "addressCountry": "PT"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 40.277426,
+          "longitude": -7.5106365
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "12:00",
+            "closes": "14:30"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "19:00",
+            "closes": "22:30"
+          }
+        ],
+        "sameAs": [
+          "https://www.instagram.com/mammamia_covilha/",
+          "https://www.facebook.com/mammamiacovilha/"
+        ]
+      }
+    ]
+  }
+  </script>
+
   <!-- segurança -> o browser só corre código deste site; se alguém conseguir meter um script de fora, é bloqueado; -->
   <!-- o mapa do Google é a única coisa de fora que pode entrar (frame-src); -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -123,7 +199,7 @@
       <div class="wrap inicio-grelha">
         <div class="inicio-texto">
           <p class="estado" id="estado"><span class="ponto"></span><span class="estado-texto">…</span></p>
-          <h1 data-texto="inicio.titulo"></h1>
+          <h1 data-texto="inicio.titulo">Pizza no forno, no centro da Covilhã.</h1>
           <p class="frase" data-texto="inicio.frase"></p>
           <div class="botoes">
             <a class="botao tomate" data-ligar href="#"><span><span lang="pt">Ligar</span><span lang="en">Call</span></span> <span data-fixo></span></a>
