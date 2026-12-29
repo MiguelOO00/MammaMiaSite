@@ -29,8 +29,8 @@
       "en": "Oven-baked pizza in the heart of Covilhã."
     },
     "frase": {
-      "pt": "Coma cá, leve para casa ou peça entrega ao domicílio. Ligue‑nos e a pizza fica pronta à sua espera.",
-      "en": "Eat in, take away or have it delivered. Give us a call and your pizza will be ready and waiting."
+      "pt": "Somos uma pizzaria na Covilhã. Coma cá, leve para casa ou peça entrega ao domicílio. Ligue‑nos e a pizza fica pronta à sua espera.",
+      "en": "We're a pizzeria in Covilhã. Eat in, take away or have it delivered. Give us a call and your pizza will be ready and waiting."
     },
     "nota": {
       "pt": "acabada de sair do forno",
@@ -111,8 +111,8 @@
           "en": "Delivery"
         },
         "texto": {
-          "pt": "Também entregamos em casa. Ligue e combinamos a morada e a hora.",
-          "en": "We also deliver. Call us and we'll arrange the address and time."
+          "pt": "Também entregamos pizza em casa, na Covilhã. Ligue e combinamos a morada e a hora.",
+          "en": "We also deliver pizza around Covilhã. Call us and we'll arrange the address and time."
         },
         "icone": "casa"
       }

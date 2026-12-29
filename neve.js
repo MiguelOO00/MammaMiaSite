@@ -36,12 +36,12 @@ function neve(tela, zona) {
   }
 
   function medir() { //acerta o canvas ao tamanho da zona; só recomeça se a largura mudar (a barra do telemóvel muda a altura);
-    if (tela.clientWidth === largura) return;
-    largura = tela.clientWidth;
     const escala = Math.min(window.devicePixelRatio || 1, 2);
-    tela.width = largura * escala;
+    tela.width = tela.clientWidth * escala; //o canvas segue sempre o tamanho real da zona -> os flocos nunca ficam esticados;
     tela.height = tela.clientHeight * escala;
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    if (tela.clientWidth === largura) return; //só mudou a altura -> os flocos continuam onde estavam;
+    largura = tela.clientWidth;
     const quantos = Math.round(largura * tela.clientHeight / 10000 * FLOCOS);
     flocos = Array.from({ length: quantos }, () => novoFloco(false));
   }
@@ -57,7 +57,7 @@ function neve(tela, zona) {
     if (caixa.bottom < 0 || caixa.top > window.innerHeight) return; //fora do ecrã não desenha -> poupa bateria;
 
     const vento = Math.sin(agora / 7000) * 12 + Math.sin(agora / 2600) * 5; //duas ondas lentas -> o vento nunca se repete igual;
-    ctx.clearRect(0, 0, tela.clientWidth, tela.clientHeight);
+    ctx.clearRect(0, 0, tela.width, tela.height); //limpa o canvas todo -> não fica nenhum rasto de flocos no fundo;
     ctx.fillStyle = "#FFF";
 
     for (const f of flocos) {
@@ -97,6 +97,7 @@ function neve(tela, zona) {
 
   medir();
   window.addEventListener("resize", medir);
+  new ResizeObserver(medir).observe(tela); //o rodapé cresce quando o horário e os contactos chegam do site.json -> o canvas cresce com ele;
   requestAnimationFrame(passo);
   tela.classList.add("ligada"); //a neve aparece suave (transição no estilos.css);
 }
